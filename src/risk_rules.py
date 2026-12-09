@@ -41,11 +41,16 @@ def score_transaction(tx: Dict) -> int:
     elif tx["prior_chargebacks"] == 1:
         score += 5
 
+    # Transactions from accounts missing in the account file have no history to
+    # vouch for them, so they must not default to the safest score.
+    if tx.get("account_found", 1) == 0:
+        score += 10
+
     return max(0, min(score, 100))
 
 
 def label_risk(score: int) -> str:
-    if score >= 60:
+    if score >= 50:
         return "high"
     if score >= 30:
         return "medium"
